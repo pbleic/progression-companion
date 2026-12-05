@@ -108,7 +108,7 @@ def verify_archive(file, arch):
         assert binaries >= 10 and links >= 3, 'Incomplete Electron runtime'
         if arch == 'arm64':
             assert signatures == binaries, 'Missing Apple Silicon executable ad-hoc signature'
-        required = ['app.js', 'electron-main.cjs', 'index.html', 'styles.css', 'README.md', 'INSTALL-MAC.md', 'COPYRIGHT.txt', 'build/progression-neck.png']
+        required = ['chords.js', 'presets.js', 'vendor/tonal.js', 'vendor/TONAL-LICENSE.txt', 'app.js', 'electron-main.cjs', 'index.html', 'styles.css', 'README.md', 'INSTALL-MAC.md', 'COPYRIGHT.txt', 'build/progression-neck.png']
         with tempfile.TemporaryDirectory(prefix='progression-verify-') as temp:
             asar = Path(temp) / 'app.asar'
             asar.write_bytes(archive.read(APP + 'Resources/app.asar'))

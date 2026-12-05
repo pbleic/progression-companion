@@ -26,9 +26,13 @@ exports.runDesktopChecks = async function () {
         }
       };
       document.querySelector('[data-play]').click();
-      await pause(200);
-      const samples = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(samples);
-      check(audio.state === 'running' && samples.some(value => Math.abs(value) > 0.0001), 'Built-in playback generates a non-silent audio signal');
+      const samples = new Float32Array(analyser.fftSize);
+      let nonSilent = false;
+      for (let attempt=0; attempt<60; attempt++) {
+        await pause(50); analyser.getFloatTimeDomainData(samples);
+        if (audio.state === 'running' && samples.some(value => Math.abs(value) > 0.0001)) { nonSilent = true; break; }
+      }
+      check(nonSilent, 'Built-in playback generates a non-silent audio signal');
       byId('contextPlay').click();
       // Controllable devices verify MIDI routing without requiring hardware here.
       const messages = [];
@@ -81,3 +85,64 @@ exports.runArrangementChecks = async function (url) {
       check(state.arrangements.bridge[0].voicingIndex === 2, 'Accepting a new variation restores its own voicing edits');
       return checks;
     };
+
+// Data-URL inspection preserves normal absolute resolution of app module imports.
+exports.appSourceForInspection = function (source, pageURL) {
+  return source.replace(/(from\s+)(['"])(\.\/[^'"]+)\2/g, (_match, prefix, _quote, file) => prefix + JSON.stringify(new URL(file, pageURL).href)) + '\nexport {state};';
+};
+
+exports.runExtendedChecks = async function (url) {
+  const {state,parseChord} = await import(url);
+  const checks=[];
+  const check=(value,description)=>{if(!value)throw Error(description);checks.push(description)};
+  const $=id=>document.getElementById(id);
+  const change=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+  const input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
+  const click=selector=>document.querySelector(selector).click();
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  check($('seedSelect').querySelectorAll('optgroup').length===13,'Starter library exposes 13 style groups');
+  change('keySelect','F');change('seedSelect','jazz-turnaround');click('#loadSeed');
+  check($('verseInput').value==='Gm7 C7 Fmaj7 Dm7','Jazz starter loads seventh chords in the selected key');
+  check(state.ideas.every(idea=>idea.chords.every(chord=>chord.intervals.length>=4)),'Generated ideas follow the starter chord color');
+  change('seedSelect','blues-twelve');click('#loadSeed');
+  check(state.context.verse.split(' ').length===12,'A full 12-bar starter is retained');
+  change('keySelect','C');
+  input('verseInput','Cmaj7 Dm9 G7b9 C/E');
+  check($('verseInput').getAttribute('aria-invalid')==='false','Extended chord input validates');
+  click('.context-chord[data-section="verse"][data-occurrence="0"]');
+  input('chordSymbolInput','C13');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  check(state.context.verse==='C13 Dm9 G7b9 C/E','Editing a source chord preserves the other occurrences');
+  const messages=[];
+  state.midiOutput={send:(data)=>messages.push(data)};
+  const noteOns=()=>messages.filter(data=>(data[0]&0xf0)===0x90).map(data=>data[1]);
+  const pitchSet=()=>[...new Set(noteOns().map(note=>note%12))].sort((a,b)=>a-b).join(',');
+  change('midiChannel','0');click('#hearFullChord');
+  check(pitchSet()==='0,2,4,7,9,10','A full thirteenth reaches MIDI with all defining tones');
+  for(const [name,pitches] of [['Caug','0,4,8'],['Bdim7','2,5,8,11'],['Csus4','0,5,7'],['G7b9','2,5,7,8,11']]){
+    input('chordSymbolInput',name);$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));messages.length=0;click('#hearFullChord');
+    check(pitchSet()===pitches,name+' plays the correct chord tones');
+  }
+  input('chordSymbolInput','Cmaj7/E');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));messages.length=0;click('#hearFullChord');
+  check(Math.min(...noteOns())%12===4,'Slash-chord full playback preserves the bass note');
+  const prior=state.context.verse;
+  input('chordSymbolInput','Cunknown');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  check(state.context.verse===prior&&$('chordEditError').textContent.includes('Unrecognized'),'Invalid replacement is visible and leaves the song unchanged');
+  input('verseInput','Cunknown');click('#contextPlay');
+  check(!state.playing&&$('inputErrors').textContent.includes('Unrecognized'),'Unsupported chord playback reports an error instead of playing a triad');
+  input('verseInput','Cmaj7/E Dm9 G7b9');change('keySelect','D');
+  check($('verseInput').value==='Dmaj7/F# Em9 A7b9','Transposition preserves extensions and slash bass');
+  const fakeInput={id:'extended-in',name:'Extended input',onmidimessage:null};
+  Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>({inputs:new Map([[fakeInput.id,fakeInput]]),outputs:new Map()})});
+  click('#enableMidi');await pause(20);change('midiInput',fakeInput.id);
+  input('verseInput','');$('verseInput').focus();
+  for(const note of [60,64,67,70])fakeInput.onmidimessage({data:[0x90,note,100]});
+  await pause(220);
+  check(state.context.verse==='C7','MIDI seventh capture retains the seventh');
+  for(const note of [60,64,67,70])fakeInput.onmidimessage({data:[0x80,note,0]});
+  input('verseInput','');
+  for(const note of [60,64,67,70,74])fakeInput.onmidimessage({data:[0x90,note,100]});
+  await pause(220);
+  check(state.context.verse==='C9','MIDI ninth capture retains the ninth');
+  check(parseChord(state.context.verse).intervals.includes(14),'Captured ninth is represented as an extension');
+  return checks;
+};

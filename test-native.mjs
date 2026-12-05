@@ -8,7 +8,7 @@ import os from 'node:os';
 import {createRequire} from 'node:module';
 import {setTimeout as pause} from 'node:timers/promises';
 const require = createRequire(import.meta.url);
-const {runDesktopChecks, runArrangementChecks} = require('./desktop-scenarios.cjs');
+const {runDesktopChecks, runArrangementChecks, runExtendedChecks, appSourceForInspection} = require('./desktop-scenarios.cjs');
 const asar = require('@electron/asar');
 const bundle = process.argv[2] && path.resolve(process.argv[2]);
 assert(bundle?.endsWith('.app'), 'Usage: node test-native.mjs /path/to/Progression Companion.app');
@@ -72,9 +72,10 @@ try {
     await pause(100);
   }
   const checks = await evaluate(`(${runDesktopChecks.toString()})()`);
-  const source = asar.extractFile(path.join(bundle, 'Contents/Resources/app.asar'), 'app.js').toString() + '\nexport {state};';
+  const source = appSourceForInspection(asar.extractFile(path.join(bundle, 'Contents/Resources/app.asar'), 'app.js').toString(), target.url);
   const url = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
   checks.push(...await evaluate(`(${runArrangementChecks.toString()})(${JSON.stringify(url)})`));
+  checks.push(...await evaluate(`(${runExtendedChecks.toString()})(${JSON.stringify(url)})`));
   assert.deepEqual(errors, [], 'Renderer exceptions');
   const result = {platform: process.platform, architecture: process.arch, bundle, checks, count: checks.length,
     native_executable_launch: 'PASS', gatekeeper_download_approval: 'NOT TESTED', physical_audio_and_midi: 'NOT TESTED'};

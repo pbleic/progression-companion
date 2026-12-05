@@ -35,6 +35,10 @@ jobs:
           node-version: '22'
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Verify local music bundle
+        run: |
+          npm run build:music
+          git diff --exit-code -- vendor/tonal.js
       - name: Music logic checks
         run: npm test
       - name: Desktop controls and regression checks on macOS

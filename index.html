@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#171713">
   <title>Progression Companion</title>
   <link rel="icon" type="image/png" href="build/progression-neck.png">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -22,18 +22,26 @@
 
     <section class="song-setup" aria-label="Song setup">
       <div class="setup-heading"><span>01</span><div><p class="eyebrow">YOUR SONG</p><h2>Set the harmonic context</h2></div></div>
+      <div class="starter-row">
+        <label>START WITH A STYLE<select id="seedSelect" aria-label="Starter progression"></select></label>
+        <button id="loadSeed" type="button" disabled>LOAD STARTER</button>
+        <p id="seedStatus" role="status">Loads an editable verse and chorus in your selected key.</p>
+      </div>
       <div class="setup-grid">
         <label class="field key-field">KEY<select id="keySelect"></select></label>
-        <label class="field" id="verseField">VERSE <small>existing progression</small><input id="verseInput" spellcheck="false"></label>
-        <label class="field" id="chorusField">CHORUS <small>existing progression</small><input id="chorusInput" spellcheck="false"></label>
-        <label class="field" id="bridgeField">BRIDGE <small>section to write</small><input id="bridgeInput" spellcheck="false"></label>
+        <label class="field" id="verseField">VERSE <small>existing progression</small><input id="verseInput" spellcheck="false" aria-describedby="chordHelp"></label>
+        <label class="field" id="chorusField">CHORUS <small>existing progression</small><input id="chorusInput" spellcheck="false" aria-describedby="chordHelp"></label>
+        <label class="field" id="bridgeField">BRIDGE <small>section to write</small><input id="bridgeInput" spellcheck="false" aria-describedby="chordHelp"></label>
         <button class="listen-button" id="contextPlay" type="button"><span>▶</span> HEAR CONTEXT</button>
       </div>
+      <p id="chordHelp" class="chord-help">Use chord symbols such as Cmaj7, Dm9, G13, Caug, Bdim7, Am7b5, Fsus4 or C/E. Separate chords with spaces or bars. Tap a chord below to hear or edit it.</p>
+      <p id="inputErrors" class="input-errors" role="status" aria-live="polite"></p>
       <div class="song-map" id="songMap"></div>
     </section>
 
     <section class="direction-section">
       <div class="setup-heading"><span>02</span><div><p class="eyebrow">CREATIVE DIRECTION</p><h2 id="directionHeading">What should the bridge do?</h2></div></div>
+      <label class="palette-control">CHORD COLOR<select id="paletteSelect"><option value="auto">Match my existing chords</option><option value="triads">Triads</option><option value="sevenths">Sevenths</option><option value="ninths">Ninths</option><option value="extended">11ths and 13ths</option></select></label>
       <div class="direction-grid">
         <label class="target-control">SECTION TO WRITE<select id="targetSelect"><option value="bridge">Bridge</option><option value="verse">Verse</option><option value="chorus">Chorus</option></select></label>
         <div class="intent-group" role="group" aria-label="Creative direction">
@@ -55,7 +63,7 @@
         <label>CHANNEL<select id="midiChannel" disabled><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="9">10</option></select></label>
         <div class="midi-status"><i id="midiLight"></i><span id="midiStatus">Not connected</span></div>
       </div>
-      <p class="midi-help">Input: play three or more notes together to capture a chord in the last selected Verse or Chorus field. Output: playback is sent to your selected MIDI instrument.</p>
+      <p class="midi-help">Input: play a chord to capture triads, sevenths and extended chords in the last selected Verse or Chorus field. Output: playback is sent to your selected MIDI instrument.</p>
     </details>
 
     <section class="results-section">
@@ -67,6 +75,6 @@
   </main>
 
   <footer><span>PROGRESSION COMPANION / 01</span><span>© 2026 Paul Bleicher. All Rights Reserved.</span></footer>
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

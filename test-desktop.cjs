@@ -3,7 +3,7 @@ const {app, BrowserWindow, session} = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const {runDesktopChecks, runArrangementChecks} = require('./desktop-scenarios.cjs');
+const {runDesktopChecks, runArrangementChecks, runExtendedChecks, appSourceForInspection} = require('./desktop-scenarios.cjs');
 const archive = process.argv.find(arg => arg.endsWith('.asar'));
 const root = archive ? path.resolve(archive) : __dirname;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'progression-smoke-'));
@@ -30,9 +30,11 @@ app.whenReady().then(async () => {
     const result = await window.webContents.executeJavaScript(`(${runDesktopChecks.toString()})()`, true);
     // Inspect stored arrangements while exercising the production UI handlers.
     // The export is appended in memory only; packaged application code is unchanged.
-    const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8') + '\nexport {state};';
+    const source = appSourceForInspection(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), window.webContents.getURL());
     const moduleURL = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
     const arrangementChecks = await window.webContents.executeJavaScript(`(${runArrangementChecks.toString()})(${JSON.stringify(moduleURL)})`, true);
+    const extendedChecks = await window.webContents.executeJavaScript(`(${runExtendedChecks.toString()})(${JSON.stringify(moduleURL)})`, true);
+    result.push(...extendedChecks);
     if (errors.length) throw new Error(errors.join('\n'));
     result.push(...arrangementChecks);
     console.log(JSON.stringify({root, checks: result, count: result.length}, null, 2));

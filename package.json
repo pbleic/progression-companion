@@ -1,7 +1,7 @@
 {
   "name": "progression-companion",
   "productName": "Progression Companion",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A guitar-first songwriting companion for contextual chord progression ideas.",
   "author": "Paul Bleicher",
   "private": true,
@@ -15,7 +15,8 @@
     "build:mac:arm": "electron-builder --mac dmg zip --arm64",
     "build:mac:intel": "electron-builder --mac dmg zip --x64",
     "build:mac:preview": "electron-builder --mac zip --arm64 --x64 --publish never",
-    "test:desktop": "electron test-desktop.cjs"
+    "test:desktop": "electron test-desktop.cjs",
+    "build:music": "esbuild music-library.mjs --bundle --format=esm --minify --legal-comments=inline --outfile=vendor/tonal.js"
   },
   "build": {
     "appId": "com.progressioncompanion.app",
@@ -33,7 +34,11 @@
       "build/progression-neck.png",
       "README.md",
       "INSTALL-MAC.md",
-      "COPYRIGHT.txt"
+      "COPYRIGHT.txt",
+      "chords.js",
+      "presets.js",
+      "vendor/tonal.js",
+      "vendor/TONAL-LICENSE.txt"
     ],
     "directories": {
       "output": "dist"
@@ -68,8 +73,14 @@
     "artifactName": "Progression-Companion-${version}-${arch}-unsigned.${ext}"
   },
   "devDependencies": {
+    "@tonaljs/chord": "6.8.1",
+    "@tonaljs/chord-detect": "4.12.0",
+    "@tonaljs/chord-type": "5.4.3",
+    "@tonaljs/interval": "5.2.1",
+    "@tonaljs/note": "4.14.1",
     "electron": "43.4.1",
-    "electron-builder": "26.15.3"
+    "electron-builder": "26.15.3",
+    "esbuild": "0.28.2"
   },
   "license": "UNLICENSED"
 }

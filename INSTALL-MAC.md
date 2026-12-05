@@ -1,4 +1,4 @@
-# Progression Companion for Mac — free preview 1.0.1
+# Progression Companion for Mac — free preview 1.1.0
 
 Requires macOS 12 Monterey or later. No subscriptions or additional software.
 
@@ -6,8 +6,8 @@ Requires macOS 12 Monterey or later. No subscriptions or additional software.
 
 Open Apple menu → About This Mac:
 
-- Apple chip (M1 or newer): `Progression-Companion-1.0.1-arm64-unsigned.zip`.
-- Intel processor: `Progression-Companion-1.0.1-x64-unsigned.zip`.
+- Apple chip (M1 or newer): `Progression-Companion-1.1.0-arm64-unsigned.zip`.
+- Intel processor: `Progression-Companion-1.1.0-x64-unsigned.zip`.
 
 ## Install
 
@@ -18,11 +18,11 @@ Open Apple menu → About This Mac:
 
 This personal preview has no Apple Developer ID signature or notarization. Security approval is normally needed only for the first launch. It is not a one-click installer. Apple's instructions: https://support.apple.com/en-us/102445
 
-Everything needed is included. No Node, Python, browser installation, or internet connection is needed. The application files inside the Mac bundles have been tested using Linux Electron; actual Mac installation and playback have not yet been tested.
+Everything needed is included. No Node, Python, browser installation, or internet connection is needed. Native Mac workflow reports cover startup and extracted DMG/ZIP apps on hosted Intel and Apple Silicon Macs. Downloaded-file security approval and your physical audio/MIDI hardware still need a hands-on check.
 
 ## First use
 
-Set the key, enter your existing sections, and choose the section to write. Generate ideas, click a chord to explore guitar shapes, then choose **Use Idea**. **Hear Context** plays the song sections.
+Set the key, load a genre starter or enter your own sections, and choose the section to write. Chord symbols can include sevenths, extensions, augmentations, diminutions, suspensions, alterations and slash bass. Generate ideas, click a chord to explore guitar shapes, then choose **Use Idea**. **Hear Context** plays the song sections.
 
 Song changes last only for the current session. Write down any progression you want to keep before quitting.
 
