@@ -3,7 +3,7 @@
   "productName": "Progression Companion",
   "version": "1.0.1",
   "description": "A guitar-first songwriting companion for contextual chord progression ideas.",
-  "author": "Progression Companion",
+  "author": "Paul Bleicher",
   "private": true,
   "type": "module",
   "main": "electron-main.cjs",
@@ -32,7 +32,8 @@
       "electron-main.cjs",
       "build/progression-neck.png",
       "README.md",
-      "INSTALL-MAC.md"
+      "INSTALL-MAC.md",
+      "COPYRIGHT.txt"
     ],
     "directories": {
       "output": "dist"
@@ -69,5 +70,6 @@
   "devDependencies": {
     "electron": "43.4.1",
     "electron-builder": "26.15.3"
-  }
+  },
+  "license": "UNLICENSED"
 }

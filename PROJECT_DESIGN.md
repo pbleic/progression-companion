@@ -32,3 +32,9 @@ The user authorized GitHub testing and clarified that standard runners are free 
 Use only manual workflow dispatch and standard `macos-15` Apple Silicon / `macos-15-intel` Intel runners. A job-level public-repository condition prevents allocating a potentially billable private runner. Use minimal read permissions, pinned GitHub actions, bounded job duration and short artifact retention.
 
 Native jobs run logic and source-desktop tests, build a DMG with free ad-hoc local signing (no Developer ID, no notarization), verify signatures, create the sharing ZIP, extract it with Apple's `ditto`, mount the DMG, copy the app out, and run the shared desktop/regression scenarios against both extracted native executables through a temporary localhost debugger. This tests native startup, app controls and generated audio samples; downloaded-file Gatekeeper approval, physical audio and MIDI remain separate unverified checks. Retain test JSON and download checksums with workflow artifacts. Do not claim native checks passed until the workflow actually succeeds.
+
+## Public browser app and copyright (2026-12-05)
+
+The user explicitly authorized publishing the browser version on free GitHub Pages. Publish only the static entry page, styles, app JavaScript, guitar-neck PNG and copyright notice through a pinned-action Pages workflow. Keep one source of app behavior shared with desktop builds. Use the project URL `https://pbleic.github.io/progression-companion/`. No backend, account, analytics, subscription or persistence is added. Verify actual deployed browser behavior and asset loading before claiming the site is live.
+
+At the user's request, add "© 2026 Paul Bleicher. All Rights Reserved." in the footer and repository/package copyright notice. Do not apply MIT or another open-source license. Third-party licenses remain intact.

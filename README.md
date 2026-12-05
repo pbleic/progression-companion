@@ -17,3 +17,11 @@ See `BUILD-ON-MAC.md` for packaging and verification commands.
 ## Native Mac verification
 
 The manually dispatched GitHub workflow builds and tests Intel and Apple Silicon applications on standard Mac runners. Its jobs run only in a public repository to keep runner use free. Download artifacts and native test results from the workflow run; see `BUILD-ON-MAC.md`. No Developer ID signing or notarization is used.
+
+## Browser app
+
+Use https://pbleic.github.io/progression-companion/ in a modern browser. The chord tools and synthesized sound need no installation. MIDI requires a supporting browser and device permissions. Song changes last only for the current session.
+
+## Copyright
+
+Copyright © 2026 Paul Bleicher. All Rights Reserved. Third-party components retain their own license terms.
