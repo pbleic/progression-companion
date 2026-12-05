@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171713">
+  <title>Progression Companion</title>
+  <link rel="icon" type="image/png" href="build/progression-neck.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">P<span>C</span></span><span>Progression Companion</span></a>
+    <span class="tag">SONGWRITING LAB</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">START WITH WHAT YOU HAVE</p><h1>Find the part your<br><em>song is asking for.</em></h1></div>
+      <p class="intro">Sketch what you have. We’ll suggest the missing section so it belongs to the same song—without simply repeating it.</p>
+    </section>
+
+    <section class="song-setup" aria-label="Song setup">
+      <div class="setup-heading"><span>01</span><div><p class="eyebrow">YOUR SONG</p><h2>Set the harmonic context</h2></div></div>
+      <div class="setup-grid">
+        <label class="field key-field">KEY<select id="keySelect"></select></label>
+        <label class="field" id="verseField">VERSE <small>existing progression</small><input id="verseInput" spellcheck="false"></label>
+        <label class="field" id="chorusField">CHORUS <small>existing progression</small><input id="chorusInput" spellcheck="false"></label>
+        <label class="field" id="bridgeField">BRIDGE <small>section to write</small><input id="bridgeInput" spellcheck="false"></label>
+        <button class="listen-button" id="contextPlay" type="button"><span>▶</span> HEAR CONTEXT</button>
+      </div>
+      <div class="song-map" id="songMap"></div>
+    </section>
+
+    <section class="direction-section">
+      <div class="setup-heading"><span>02</span><div><p class="eyebrow">CREATIVE DIRECTION</p><h2 id="directionHeading">What should the bridge do?</h2></div></div>
+      <div class="direction-grid">
+        <label class="target-control">SECTION TO WRITE<select id="targetSelect"><option value="bridge">Bridge</option><option value="verse">Verse</option><option value="chorus">Chorus</option></select></label>
+        <div class="intent-group" role="group" aria-label="Creative direction">
+          <button class="intent active" data-intent="lift"><strong>Lift</strong><small>Open up and build energy</small></button>
+          <button class="intent" data-intent="darken"><strong>Darken</strong><small>Turn inward for contrast</small></button>
+          <button class="intent" data-intent="tension"><strong>Build tension</strong><small>Pull hard toward the chorus</small></button>
+        </div>
+        <label class="contrast-control"><span><b>FAMILIAR</b><output id="contrastOutput">BALANCED</output><b>SURPRISING</b></span><input id="contrast" type="range" min="0" max="2" step="1" value="1"></label>
+        <button class="generate-button" id="generate" type="button">GENERATE 3 DIRECTIONS <span>→</span></button>
+      </div>
+    </section>
+
+    <details class="midi-panel">
+      <summary><span><b>MIDI</b> Play from a controller or send chords to a Mac instrument</span><i>SET UP →</i></summary>
+      <div class="midi-grid">
+        <button id="enableMidi" type="button">ENABLE MIDI</button>
+        <label>INPUT<select id="midiInput" disabled><option>No input</option></select></label>
+        <label>OUTPUT<select id="midiOutput" disabled><option>Built-in sound</option></select></label>
+        <label>CHANNEL<select id="midiChannel" disabled><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="9">10</option></select></label>
+        <div class="midi-status"><i id="midiLight"></i><span id="midiStatus">Not connected</span></div>
+      </div>
+      <p class="midi-help">Input: play three or more notes together to capture a chord in the last selected Verse or Chorus field. Output: playback is sent to your selected MIDI instrument.</p>
+    </details>
+
+    <section class="results-section">
+      <div class="results-head"><div><p class="eyebrow" id="resultsEyebrow">03 / BRIDGE IDEAS</p><h2>Three ways forward</h2></div><p><b>Tap any chord</b> to see open, low, mid, and up-the-neck guitar voicings.</p></div>
+      <div class="ideas" id="ideas"></div>
+    </section>
+
+    <section class="voicing-drawer" id="voicingDrawer" aria-live="polite"></section>
+  </main>
+
+  <footer><span>PROGRESSION COMPANION / 01</span><span>Made for the unfinished song.</span></footer>
+  <script type="module" src="app.js?v=9"></script>
+</body>
+</html>

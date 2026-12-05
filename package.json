@@ -1,0 +1,73 @@
+{
+  "name": "progression-companion",
+  "productName": "Progression Companion",
+  "version": "1.0.1",
+  "description": "A guitar-first songwriting companion for contextual chord progression ideas.",
+  "author": "Progression Companion",
+  "private": true,
+  "type": "module",
+  "main": "electron-main.cjs",
+  "scripts": {
+    "start": "python3 -m http.server 8001",
+    "app": "electron .",
+    "test": "node test.mjs",
+    "build:mac": "electron-builder --mac dmg zip --universal",
+    "build:mac:arm": "electron-builder --mac dmg zip --arm64",
+    "build:mac:intel": "electron-builder --mac dmg zip --x64",
+    "build:mac:preview": "electron-builder --mac zip --arm64 --x64 --publish never",
+    "test:desktop": "electron test-desktop.cjs"
+  },
+  "build": {
+    "appId": "com.progressioncompanion.app",
+    "productName": "Progression Companion",
+    "asar": true,
+    "compression": "normal",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "electron-main.cjs",
+      "build/progression-neck.png",
+      "README.md",
+      "INSTALL-MAC.md"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/progression-neck.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "identity": null,
+      "minimumSystemVersion": "12.0",
+      "notarize": false
+    },
+    "dmg": {
+      "title": "Progression Companion",
+      "artifactName": "Progression-Companion-${version}-${arch}.${ext}"
+    },
+    "artifactName": "Progression-Companion-${version}-${arch}-unsigned.${ext}"
+  },
+  "devDependencies": {
+    "electron": "43.4.1",
+    "electron-builder": "26.15.3"
+  }
+}

@@ -1,0 +1,77 @@
+name: Native Mac build and test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    # Standard public-repository runners are free. Never allocate a private job.
+    if: github.event.repository.private == false
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x64
+          - runner: macos-15
+            arch: arm64
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Music logic checks
+        run: npm test
+      - name: Desktop controls and regression checks on macOS
+        run: npm run test:desktop
+      - name: Build free locally signed DMG
+        run: |
+          node_modules/.bin/electron-builder --mac dmg "--$ARCH" --publish never \
+            -c.mac.identity=- -c.mac.notarize=false \
+            '-c.dmg.artifactName=Progression-Companion-${version}-${arch}-unsigned.dmg'
+      - name: Verify and prepare native downloads
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          bundle="dist/mac/Progression Companion.app"
+          if [[ "$ARCH" == arm64 ]]; then bundle="dist/mac-arm64/Progression Companion.app"; fi
+          codesign --verify --deep --strict "$bundle"
+          python3 package-for-friend.py dist --arch "$ARCH"
+          share="dist/Share-with-friend-$version"
+          cp "dist/Progression-Companion-$version-$ARCH-unsigned.dmg" "$share/"
+          mkdir -p "$RUNNER_TEMP/zip-install" "$RUNNER_TEMP/dmg-mount" "$RUNNER_TEMP/dmg-install"
+          ditto -x -k "$share/Progression-Companion-$version-$ARCH-unsigned.zip" "$RUNNER_TEMP/zip-install"
+          codesign --verify --deep --strict "$RUNNER_TEMP/zip-install/Progression Companion.app"
+          NATIVE_TEST_REPORT="$share/native-zip-$ARCH.json" node test-native.mjs "$RUNNER_TEMP/zip-install/Progression Companion.app"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg-mount" "$share/Progression-Companion-$version-$ARCH-unsigned.dmg"
+          trap 'hdiutil detach "$RUNNER_TEMP/dmg-mount" || true' EXIT
+          test -L "$RUNNER_TEMP/dmg-mount/Applications"
+          ditto "$RUNNER_TEMP/dmg-mount/Progression Companion.app" "$RUNNER_TEMP/dmg-install/Progression Companion.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg-install/Progression Companion.app"
+          NATIVE_TEST_REPORT="$share/native-dmg-$ARCH.json" node test-native.mjs "$RUNNER_TEMP/dmg-install/Progression Companion.app"
+          cd "$share"
+          shasum -a 256 "Progression-Companion-$version-$ARCH-unsigned.dmg" >> SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt
+      - name: Save downloads and native test evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Progression-Companion-Mac-${{ matrix.arch }}
+          path: dist/Share-with-friend-*/
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
