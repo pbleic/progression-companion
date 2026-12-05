@@ -24,8 +24,8 @@ export function tokenizeProgression(value) {
 }
 
 export function parseChord(value) {
-  const name = String(value).trim().replaceAll('♭','b').replaceAll('♯','#').replace(/[−–]/g,'-')
-    .replaceAll('∆','Δ').replace(/ø7?/g,'m7b5').replace(/[(),]/g,'').replace(/^([a-g])/, letter => letter.toUpperCase());
+  const name = String(value).trim().replace(/\s+/g,'').replaceAll('♭','b').replaceAll('♯','#').replace(/[−–]/g,'-')
+    .replaceAll('∆','Δ').replace(/ø7?/g,'m7b5').replace(/[(),]/g,'').replace(/^([a-g])/, letter => letter.toUpperCase()).replace(/\/([a-g])(?=[#bx]*$)/,(_match,letter)=>'/'+letter.toUpperCase());
   const match = name.match(/^([A-G](?:#{1,2}|b{1,2}|x)?)(.*)$/);
   if (!match) return null;
   const bassMatch = match[2].match(/\/([A-G](?:#{1,2}|b{1,2}|x)?)$/);

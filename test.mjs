@@ -85,13 +85,16 @@ assert.equal(transposeChordName('Cmaj7/E',2,'D'),'Dmaj7/F#');
 assert.equal(transposeChordName('Bb7/Db',2,'C'),'C7/D#');
 assert.equal(transposeChordName('C6/9',2,'D'),'D6/9');
 assert.equal(noteIndex('Cb'),11);assert.equal(noteIndex('E#'),5);
-for(const [symbol,canonical] of [['CΔ9','Cmaj9'],['Cø7','Cm7b5'],['Cmin9','Cm9'],['CM9','Cmaj9'],['C7(b9,#11)','C7b9#11']])assert.equal(parseChord(symbol).name,canonical);
+for(const [symbol,canonical] of [['CΔ9','Cmaj9'],['Cø7','Cm7b5'],['Cmin9','Cm9'],['CM9','Cmaj9'],['C7(b9,#11)','C7b9#11'],['C7(b9, #11)','C7b9#11'],['cmaj7/eb','Cmaj7/Eb']])assert.equal(parseChord(symbol).name,canonical);
 for(const symbol of ['Cwhat','H7','Cmaj99','<script>'])assert.equal(parseChord(symbol),null);
 assert.deepEqual(parseChords('C-7, F7(b9,#11) | C6/9 - C/E'),['C-7','F7(b9,#11)','C6/9','C/E']);
 assert.equal(detectMidiChord([60,64,67]),'C');
 assert.equal(detectMidiChord([60,64,67,70]),'C7');
 assert.equal(detectMidiChord([60,64,67,70,74]),'C9');
 assert.equal(detectMidiChord([60,67]),'C5');
+assert.equal(transposeChordName('Abmaj7/Eb',7,'G','C'),'Ebmaj7/Bb');
+assert.equal(degreeChord('C','bII').name,'Db');
+assert.equal(degreeChord('F#','vii°').name,'E#dim');
 assert.equal(STARTERS.length,30);
 assert.equal(new Set(STARTERS.map(starter=>starter.genre)).size,13);
 for(const key of KEYS)for(const starter of STARTERS){

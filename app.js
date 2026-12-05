@@ -74,7 +74,7 @@ function diagramSVG(chord,v=chordVoicings(chord)[0]){
   v.frets.forEach((f,i)=>{if(f===null)svg+=`<text x="${x+i*dx}" y="17" fill="#aaa" text-anchor="middle">×</text>`;else if(f===0)svg+=`<circle cx="${x+i*dx}" cy="13" r="4" fill="none" stroke="#c9f34a"/>`;else{const rel=f-start;if(rel>=0&&rel<4)svg+=`<circle cx="${x+i*dx}" cy="${y+(rel+.5)*dy}" r="7" fill="#c9f34a"/>`;}});return svg+'</svg>';
 }
 
-let state={key:'C',palette:'auto',intent:'lift',contrast:1,target:'bridge',targetUsed:false,accepted:{verse:true,chorus:true,bridge:false},acceptedIdea:{verse:null,chorus:null,bridge:null},arrangements:{verse:null,chorus:null,bridge:null},context:{verse:'Am F C G',chorus:'F C G Am',bridge:'Dm Am F G'},ideas:[],audio:null,master:null,playing:false,timers:[],selected:null,midi:null,midiInput:null,midiOutput:null,held:new Set(),captureTimer:null,activeField:'verseInput'};
+let state={key:'C',palette:'auto',starterId:null,intent:'lift',contrast:1,target:'bridge',targetUsed:false,accepted:{verse:true,chorus:true,bridge:false},acceptedIdea:{verse:null,chorus:null,bridge:null},arrangements:{verse:null,chorus:null,bridge:null},context:{verse:'Am F C G',chorus:'F C G Am',bridge:'Dm Am F G'},ideas:[],audio:null,master:null,playing:false,timers:[],selected:null,midi:null,midiInput:null,midiOutput:null,held:new Set(),captureTimer:null,activeField:'verseInput'};
 const $=id=>document.getElementById(id);
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function showMessage(message){$('inputErrors').textContent=message}
@@ -93,10 +93,11 @@ function currentPalette(){
   const largest=Math.max(0,...degrees);
   return largest>=17?'extended':largest>=14?'ninths':largest>=10?'sevenths':'triads';
 }
+function updateStarterStatus(){const starter=STARTERS.find(item=>item.id===state.starterId);if(starter)$('seedStatus').textContent=`Started from ${starter.genre}: ${starter.name}. Current key: ${state.key}. Edit the verse or chorus to make it yours.`}
 function loadStarter(){
   const starter=starterInKey($('seedSelect').value,state.key,noteIndex);if(!starter)return;
-  stop();state.context={verse:starter.verse,chorus:starter.chorus,bridge:''};state.arrangements={verse:null,chorus:null,bridge:null};state.acceptedIdea={verse:null,chorus:null,bridge:null};state.accepted={verse:true,chorus:true,bridge:false};state.target='bridge';state.targetUsed=false;state.palette='auto';$('targetSelect').value='bridge';$('paletteSelect').value='auto';
-  renderContextInputs();renderDirections();generate();$('seedStatus').textContent=`${starter.genre}: ${starter.name} in ${state.key}. Edit the verse or chorus to make it yours.`;
+  stop();state.starterId=starter.id;state.context={verse:starter.verse,chorus:starter.chorus,bridge:''};state.arrangements={verse:null,chorus:null,bridge:null};state.acceptedIdea={verse:null,chorus:null,bridge:null};state.accepted={verse:true,chorus:true,bridge:false};state.target='bridge';state.targetUsed=false;state.palette='auto';$('targetSelect').value='bridge';$('paletteSelect').value='auto';
+  renderContextInputs();renderDirections();generate();updateStarterStatus();
 }
 
 function renderMap(){
@@ -198,7 +199,7 @@ function init(){
   $('paletteSelect').onchange=event=>{state.palette=event.target.value;generate()};
 
   $('keySelect').innerHTML=KEYS.map(k=>`<option>${k}</option>`).join('');$('keySelect').value=state.key;
-  $('keySelect').onchange=e=>{const previous=state.key;state.key=e.target.value;transposeSong(previous,state.key);renderContextInputs();generate()};['verse','chorus','bridge'].forEach(name=>{$(`${name}Input`).oninput=e=>{state.context[name]=e.target.value;state.arrangements[name]=null;state.acceptedIdea[name]=null;validateInputs();renderMap()};$(`${name}Input`).onfocus=()=>state.activeField=`${name}Input`});$('targetSelect').onchange=e=>{state.target=e.target.value;state.targetUsed=false;state.intent='lift';renderContextInputs();renderDirections();generate()};
+  $('keySelect').onchange=e=>{const previous=state.key;state.key=e.target.value;transposeSong(previous,state.key);renderContextInputs();updateStarterStatus();generate()};['verse','chorus','bridge'].forEach(name=>{$(`${name}Input`).oninput=e=>{state.context[name]=e.target.value;state.arrangements[name]=null;state.acceptedIdea[name]=null;validateInputs();renderMap()};$(`${name}Input`).onfocus=()=>state.activeField=`${name}Input`});$('targetSelect').onchange=e=>{state.target=e.target.value;state.targetUsed=false;state.intent='lift';renderContextInputs();renderDirections();generate()};
   document.querySelectorAll('.intent').forEach(b=>b.onclick=()=>{document.querySelectorAll('.intent').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.intent=b.dataset.intent});renderDirections();
   $('contrast').oninput=e=>{state.contrast=+e.target.value;$('contrastOutput').textContent=['FAMILIAR','BALANCED','SURPRISING'][state.contrast]};
   $('enableMidi').onclick=enableMidi;$('midiInput').onchange=e=>selectMidiInput(e.target.value);$('midiOutput').onchange=e=>{state.midiOutput=state.midi?.outputs.get(e.target.value)||null;$('midiStatus').textContent=state.midiOutput?`Output: ${state.midiOutput.name}`:'Using built-in sound'};
