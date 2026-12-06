@@ -61,3 +61,8 @@ The user reported poor guitar fingerings, especially sevenths, and selected the 
 Match chord definitions by root and interval pitch classes, including enharmonic roots and spelling aliases. Keep explicit slash bass correct. Convert relative library frets to actual frets, preserve finger assignments, and show finger numbers and barre markings. Prefer low positions, retaining published order for ties so conventional open sevenths appear first. Validate every offered shape against the chord's notes, allowed shell omissions, fret span and finger assignments; reject inconsistent library entries.
 
 Offer only published library positions. If none passes validation, explain that no standard library fingering is available and keep complete chord playback and editing usable. Dictionary symbol support does not imply fingering coverage. Include the library and license in Pages and desktop packages and package verification. Existing browser deployment and Mac downloads are unchanged until separately built/published from these changes.
+
+
+### Guitar panel layout correction (2026-12-06)
+
+Place the chord description and two-line finger guide in a full-width header with a divider above the diagrams. Keep the diagram area flexible with a zero minimum width; place the editor beside it on wide screens and below on smaller screens. The guide must not occupy its own grid column or squeeze the diagrams. Verify the populated panel visually on phone, tablet and desktop before publishing.
