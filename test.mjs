@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {KEYS,chordVoicings,contextSequence,degreeChord,noteIndex,parseChords,setOccurrenceVoicing,suggestions,transposeChordName} from './app.js';
 import {parseChord,chordMidi,detectMidiChord,TUNING} from './chords.js';
 import {STARTERS,starterInKey} from './presets.js';
+import guitarLibrary from './vendor/chords-db.js';
 import {all as chordTypes} from '@tonaljs/chord-type';
 import {get as dictionaryChord} from '@tonaljs/chord';
 
@@ -18,7 +19,7 @@ assert.equal(suggestions('D','lift',1,'chorus')[0].chords.length,4);
 assert.deepEqual(contextSequence({verse:'C G',chorus:'F C',bridge:'Dm G'},{verse:true,chorus:true,bridge:true}),['C','G','F','C','Dm','G']);
 assert.equal(chordVoicings(degreeChord('C','I'))[0].label,'Open position');
 assert.ok(chordVoicings(degreeChord('C','I')).some(v=>v.base>=8));
-assert.equal(chordVoicings(degreeChord('F#','i')).length,3);
+assert.ok(chordVoicings(degreeChord('F#','i')).length>=3);
 assert.equal(transposeChordName('Am',2,'D'),'Bm');
 assert.equal(transposeChordName('Bb',2,'C'),'C');
 assert.equal(transposeChordName('F#dim',1,'G'),'Gdim');
@@ -37,6 +38,7 @@ for(const key of KEYS)for(const degree of ['I','i','bII','ii','bIII','iii','IV',
   for(const shape of chordVoicings(chord)){
     const intervals=[...new Set(shape.frets.flatMap((f,i)=>f===null?[]:[(tuning[i]+f-chord.root+120)%12]))].sort((a,b)=>a-b);
     assert.deepEqual(intervals,expected,`${chord.name} ${shape.label}`);
+    assert.equal(shape.source,'chords-db');
     shapes++;
   }
 }
@@ -63,7 +65,8 @@ for(const key of KEYS)for(const [suffix,intervals] of Object.entries(families)){
   const expected=[...new Set(intervals.map(interval=>(root+interval)%12))].sort((a,b)=>a-b);
   assert.deepEqual([...new Set(chordMidi(name).map(note=>note%12))].sort((a,b)=>a-b),expected,name+' full playback');
   const voicings=chordVoicings(chord);
-  assert.ok(voicings.length,name+' must have a usable guitar shape');
+  // Unlisted shapes are explicitly unavailable; full playback remains complete.
+  if (['7','maj7','m7','dim7','m7b5'].includes(suffix)) assert.ok(voicings.length,name+' library coverage');
   for(const voicing of voicings){
     const actual=[...new Set(voicing.frets.flatMap((f,i)=>f===null?[]:[(TUNING[i]+f)%12]))];
     assert.ok(actual.every(pc=>expected.includes(pc)),name+' adds an incorrect guitar note');
@@ -124,3 +127,36 @@ for(const type of chordTypes()){
   dictionaryTypes++;
 }
 console.log(`Verified all ${dictionaryTypes} dictionary chord types without changing alias meanings.`);
+
+// Familiar published seventh fingerings, never synthesized by shifting a shape.
+for(const [name,frets] of Object.entries({C7:[null,3,2,3,1,0],D7:[null,null,0,2,1,2],E7:[0,2,0,1,0,0],G7:[3,2,0,0,0,1],A7:[null,0,2,0,2,0],B7:[null,2,1,2,0,2],Am7:[null,0,2,0,1,0],Dm7:[null,null,0,2,1,1]})){
+  assert.deepEqual(chordVoicings(name)[0].frets,frets,name+' standard first position');
+  assert.equal(chordVoicings(name)[0].fingers.length,6);
+}
+assert.deepEqual(chordVoicings('C-7'),chordVoicings('Cm7'));
+assert.deepEqual(chordVoicings('Db7'),chordVoicings('C#7'));
+assert.deepEqual(chordVoicings('Cmaj11'),[]);
+console.log('Verified standard seventh defaults, finger assignments, aliases and unavailable-shape handling.');
+
+// Independently check every offered position for every database chord entry.
+let libraryShapes=0;
+for(const entries of Object.values(guitarLibrary))for(const entry of entries){
+  const suffix=({major:'',minor:'m','69':'6/9',m69:'m6/9'})[entry.suffix]??entry.suffix;
+  const chord=parseChord(entry.key+suffix);if(!chord)continue;
+  for(const shape of chordVoicings(chord)){
+    const played=shape.frets.flatMap((f,i)=>f===null?[]:[TUNING[i]+f]);
+    assert.ok(played.every(n=>chord.pitchClasses.includes(n%12)),chord.name+' library note validation');
+    if(chord.bass!==null)assert.equal(Math.min(...played)%12,chord.bass,chord.name+' explicit bass');
+    for(const pc of chord.pitchClasses)if(!played.some(n=>n%12===pc)){
+      assert.ok(shape.omitted.includes(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pc]));
+      assert.ok(pc===chord.root||(chord.intervals.includes(7)&&pc===(chord.root+7)%12));
+    }
+    shape.frets.forEach((f,i)=>{
+      if(f>0){assert.ok(f>=shape.base&&f<shape.base+4,'Every fretted dot must fit in the diagram');assert.ok(shape.fingers[i]>=1&&shape.fingers[i]<=4);}
+      else assert.equal(shape.fingers[i],0);
+    });
+    assert.equal(shape.source,'chords-db');
+    libraryShapes++;
+  }
+}
+console.log(`Verified ${libraryShapes} offered positions across all database entries, including diagram bounds and slash bass.`);

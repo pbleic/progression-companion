@@ -38,7 +38,9 @@
       "chords.js",
       "presets.js",
       "vendor/tonal.js",
-      "vendor/TONAL-LICENSE.txt"
+      "vendor/TONAL-LICENSE.txt",
+      "vendor/chords-db.js",
+      "vendor/CHORDS-DB-LICENSE.txt"
     ],
     "directories": {
       "output": "dist"

@@ -33,3 +33,6 @@ Choose a starter from 30 charts across rock, pop, jazz, blues, country, folk, fu
 Chord input supports common sixths, sevenths, ninths, 11ths/13ths, augmented and diminished families, suspended/add/altered chords, power chords and slash bass. Examples: `Cmaj7 Dm9 G7b9 C/E`, `Caug Bdim7 Am7b5`, `C6/9`. Symbols outside the dictionary are flagged rather than reduced to triads.
 
 Tap a chord in the song map to inspect or replace that occurrence. Choose chord color for generated ideas. Full-chord playback keeps the complete extension; a guitar shape may omit the root or perfect fifth, with omissions labelled. Chord definitions use the locally bundled Tonal dictionary; its MIT notice is in `vendor/TONAL-LICENSE.txt`.
+
+
+Guitar diagrams use the free [chords-db library](https://github.com/tombatossals/chords-db) of 3,283 published positions, bundled for offline use. Familiar low-position shapes appear first, with finger numbers (1 index, 2 middle, 3 ring, 4 little finger) and barre markings. Invalid entries are filtered against the chord notes and fingering constraints. Chords without a validated library position show an unavailable-fingering message while full-chord playback remains available. Attribution and the pinned source revision accompany `vendor/chords-db.js`; the MIT license is in `vendor/CHORDS-DB-LICENSE.txt`.

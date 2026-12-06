@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p _site/build _site/vendor
           cp index.html styles.css app.js chords.js presets.js COPYRIGHT.txt _site/
-          cp vendor/tonal.js vendor/TONAL-LICENSE.txt _site/vendor/
+          cp vendor/tonal.js vendor/TONAL-LICENSE.txt vendor/chords-db.js vendor/CHORDS-DB-LICENSE.txt _site/vendor/
           cp build/progression-neck.png _site/build/
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

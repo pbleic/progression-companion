@@ -124,6 +124,17 @@ exports.runExtendedChecks = async function (url) {
   }
   input('chordSymbolInput','Cmaj7/E');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));messages.length=0;click('#hearFullChord');
   check(Math.min(...noteOns())%12===4,'Slash-chord full playback preserves the bass note');
+  input('chordSymbolInput','C7');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  const firstDiagram=document.querySelector('.voicing-option svg');
+  check([...firstDiagram.querySelectorAll('text')].map(t=>t.textContent).join(',')==='×,3,2,4,1','C7 diagram shows its standard finger numbers');
+  messages.length=0;click('[data-voicing="0"]');
+  check(noteOns().join(',')==='48,52,58,60,64','Standard C7 fingering sends the displayed guitar notes');
+  input('chordSymbolInput','F7');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  check(document.querySelector('.voicing-option svg line[stroke-linecap="round"]')!==null,'Published barre markings render');
+  input('chordSymbolInput','Cmaj11');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  check(document.querySelector('.voicing-empty')?.textContent.includes('No standard library fingering'),'Unlisted fingerings show a clear explanation');
+  messages.length=0;click('#hearFullChord');
+  check(pitchSet()==='0,2,4,5,7,11','Unlisted fingerings retain complete chord playback');
   const prior=state.context.verse;
   input('chordSymbolInput','Cunknown');$('chordEditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
   check(state.context.verse===prior&&$('chordEditError').textContent.includes('Unrecognized'),'Invalid replacement is visible and leaves the song unchanged');
